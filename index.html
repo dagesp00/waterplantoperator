@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Operator Dosing & Flow Calculator</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f0f4f8;
+      color: #1e293b;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-top: 0;
+      color: #0f4c81;
+    }
+    p.subtitle {
+      font-size: 0.9rem;
+      color: #475569;
+      margin-bottom: 20px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    select {
+      max-width: 120px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #0f4c81;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover {
+      background: #0a365c;
+    }
+    .results {
+      margin-top: 20px;
+      background: #e8f1fa;
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 4px solid #0f4c81;
+      display: none;
+    }
+    .result-item {
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    .result-item strong {
+      color: #0f4c81;
+      font-size: 1.1rem;
+    }
+    .note {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Water Operator Dosing &amp; Flow Calculator</h1>
+    <p class="subtitle">Quick shift &amp; exam calculator for MGD flow and chemical feed rates.</p>
+
+    <div class="field">
+      <label for="flow">Plant Flow Rate</label>
+      <div class="row">
+        <input type="number" id="flow" value="2.5" step="any" min="0" />
+        <select id="flowUnit">
+          <option value="mgd" selected>MGD</option>
+          <option value="gpm">GPM</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="dose">Target Chemical Dosage (mg/L or ppm)</label>
+      <input type="number" id="dose" value="1.8" step="any" min="0" />
+    </div>
+
+    <div class="field">
+      <label for="purity">Chemical Strength / Purity (%)</label>
+      <input type="number" id="purity" value="12.5" step="any" min="0.1" max="100" />
+    </div>
+
+    <div class="field">
+      <label for="density">Chemical Weight (lbs/gal) — <em>8.34 for water, ~10.0 for 12.5% bleach</em></label>
+      <input type="number" id="density" value="10.0" step="any" min="0.1" />
+    </div>
+
+    <button onclick="calculateDosing()">Calculate Feed Rate</button>
+
+    <div class="results" id="resultsBox">
+      <div class="result-item">Flow in MGD: <strong id="outMgd">0</strong> MGD</div>
+      <div class="result-item">Pure Chemical Needed: <strong id="outPureLbs">0</strong> lbs/day</div>
+      <div class="result-item">Commercial Chemical Feed: <strong id="outCommLbs">0</strong> lbs/day</div>
+      <div class="result-item">Liquid Feed Rate: <strong id="outGpd">0</strong> gal/day (<strong id="outGph">0</strong> gal/hr)</div>
+    </div>
+
+    <p class="note">For training and reference only. Always verify chemical feed rates against plant SOPs and SCADA readings.</p>
+  </div>
+
+  <script>
+    function calculateDosing() {
+      const flowInput = parseFloat(document.getElementById('flow').value);
+      const flowUnit = document.getElementById('flowUnit').value;
+      const dose = parseFloat(document.getElementById('dose').value);
+      const purity = parseFloat(document.getElementById('purity').value);
+      const density = parseFloat(document.getElementById('density').value);
+
+      if (isNaN(flowInput) || isNaN(dose) || isNaN(purity) || isNaN(density) || purity <= 0 || density <= 0) {
+        alert("Please enter valid positive numbers in all fields.");
+        return;
+      }
+
+      const mgd = flowUnit === 'gpm' ? (flowInput * 1440) / 1000000 : flowInput;
+      const pureLbs = mgd * dose * 8.34;
+      const commLbs = pureLbs / (purity / 100);
+      const gpd = commLbs / density;
+      const gph = gpd / 24;
+
+      document.getElementById('outMgd').textContent = mgd.toFixed(3);
+      document.getElementById('outPureLbs').textContent = pureLbs.toFixed(2);
+      document.getElementById('outCommLbs').textContent = commLbs.toFixed(2);
+      document.getElementById('outGpd').textContent = gpd.toFixed(2);
+      document.getElementById('outGph').textContent = gph.toFixed(2);
+      document.getElementById('resultsBox').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
